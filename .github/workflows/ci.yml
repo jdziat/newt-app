@@ -1,0 +1,99 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  lint:
+    name: fmt
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: newt-app
+      - uses: actions/checkout@v4
+        with:
+          repository: jdziat/bevy-ui
+          path: bevy-ui
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+      - working-directory: newt-app
+        run: cargo fmt --all --check
+
+  test:
+    name: build & test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: newt-app
+      - uses: actions/checkout@v4
+        with:
+          repository: jdziat/bevy-ui
+          path: bevy-ui
+      - uses: actions/checkout@v4
+        with:
+          repository: jdziat/newt
+          path: newt
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: newt-app -> target
+
+      - name: Install Linux build & GUI dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build clang libclang-dev libwayland-dev \
+            libxkbcommon-dev libxkbcommon-x11-0 libx11-dev libudev-dev libasound2-dev \
+            libvulkan-dev glslc mesa-vulkan-drivers xvfb imagemagick python3-xlib
+
+      - name: Install macOS build tools
+        if: runner.os == 'macOS'
+        run: brew install cmake ninja
+
+      - name: Install Windows Vulkan SDK / ninja
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: choco install -y ninja llvm
+
+      - name: Fast workspace tests (MockEngine)
+        working-directory: newt-app
+        run: cargo test --workspace
+
+      - name: Native FFI & hardware tests (Linux Vulkan+DL)
+        if: runner.os == 'Linux'
+        working-directory: newt-app
+        run: |
+          cargo test -p newt-engine --features vulkan,dynamic-backends -- --nocapture
+          cargo build -p newt-app --no-default-features --features vulkan,dynamic-backends
+          ./scripts/e2e/run.sh
+
+      - name: Native FFI & GUI smoke (macOS Metal)
+        if: runner.os == 'macOS'
+        working-directory: newt-app
+        run: |
+          cargo test -p newt-engine --features metal -- --nocapture
+          cargo build -p newt-app --features metal
+          ./scripts/smoke/macos.sh
+
+      - name: Native FFI & GUI smoke (Windows CPU/Vulkan)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        working-directory: newt-app
+        env:
+          LIBCLANG_PATH: C:\Program Files\LLVM\bin
+        run: |
+          cargo test -p newt-engine --features native -- --nocapture
+          cargo build -p newt-app --features native
+          ./scripts/smoke/windows.ps1

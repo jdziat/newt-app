@@ -1,0 +1,123 @@
+name: release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  bundle-macos:
+    name: Bundle macOS (arm64 Metal)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: newt-app
+      - uses: actions/checkout@v4
+        with:
+          repository: jdziat/bevy-ui
+          path: bevy-ui
+      - uses: actions/checkout@v4
+        with:
+          repository: jdziat/newt
+          path: newt
+      - uses: dtolnay/rust-toolchain@stable
+      - run: brew install cmake ninja
+      - working-directory: newt-app
+        run: |
+          ./packaging/macos/bundle.sh
+          ./scripts/smoke/macos.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bundle-macos
+          path: newt-app/dist/*.dmg
+
+  bundle-linux:
+    name: Bundle Linux (x86_64 Vulkan+DL)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: newt-app
+      - uses: actions/checkout@v4
+        with:
+          repository: jdziat/bevy-ui
+          path: bevy-ui
+      - uses: actions/checkout@v4
+        with:
+          repository: jdziat/newt
+          path: newt
+      - uses: dtolnay/rust-toolchain@stable
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build clang libclang-dev libwayland-dev \
+            libxkbcommon-dev libxkbcommon-x11-0 libx11-dev libudev-dev libasound2-dev \
+            libvulkan-dev glslc mesa-vulkan-drivers xvfb imagemagick python3-xlib
+      - working-directory: newt-app
+        run: |
+          NEWT_BACKEND=vulkan ./packaging/linux/bundle.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bundle-linux
+          path: |
+            newt-app/dist/*.tar.gz
+            newt-app/dist/*.deb
+            newt-app/dist/*.AppImage
+
+  bundle-windows:
+    name: Bundle Windows (x64)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: newt-app
+      - uses: actions/checkout@v4
+        with:
+          repository: jdziat/bevy-ui
+          path: bevy-ui
+      - uses: actions/checkout@v4
+        with:
+          repository: jdziat/newt
+          path: newt
+      - uses: dtolnay/rust-toolchain@stable
+      - shell: pwsh
+        run: choco install -y ninja llvm nsis
+      - shell: pwsh
+        working-directory: newt-app
+        env:
+          LIBCLANG_PATH: C:\Program Files\LLVM\bin
+          NEWT_BACKEND: vulkan
+        run: |
+          ./packaging/windows/bundle.ps1
+          ./scripts/smoke/windows.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bundle-windows
+          path: |
+            newt-app/dist/*.zip
+            newt-app/dist/*-setup.exe
+
+  publish:
+    name: Publish GitHub Release
+    needs: [bundle-macos, bundle-linux, bundle-windows]
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/v')
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+      - name: Generate SHA256SUMS.txt
+        working-directory: artifacts
+        run: sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: artifacts/*
+          generate_release_notes: true

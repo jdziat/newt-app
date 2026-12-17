@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Newt
+Comment=Native desktop GUI for local LLM inference, GGUF diagnostics, and model management
+Exec=newt-app
+Icon=newt-app
+Categories=Development;Utility;Science;
+Terminal=false
+StartupWMClass=newt-app
