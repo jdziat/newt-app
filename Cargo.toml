@@ -12,7 +12,6 @@ version = "0.1.0"
 edition = "2024"
 license = "MIT"
 publish = false
-repository = "https://github.com/jdziat/newt-app"
 
 [workspace.dependencies]
 bevy = { version = "0.18", default-features = false, features = [
@@ -31,15 +30,14 @@ bevy = { version = "0.18", default-features = false, features = [
     "wayland",
 ] }
 bevy-ui-app = { path = "../bevy-ui/crates/bevy-ui-app" }
-bevy-ui-core = { path = "../bevy-ui/crates/bevy-ui-core" }
-bevy-ui-kit = { path = "../bevy-ui/crates/bevy-ui-kit" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"
 crossbeam-channel = "0.5"
 tokio = { version = "1", features = ["rt-multi-thread", "net", "sync", "time", "macros"] }
 axum = "0.8"
-tracing = "0.1"
+futures-core = "0.3"
+ureq = { version = "3", features = ["json"] }
 
 newt-sys = { path = "crates/newt-sys" }
 newt-engine = { path = "crates/newt-engine" }

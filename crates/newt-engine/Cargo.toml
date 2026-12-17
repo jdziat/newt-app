@@ -8,15 +8,19 @@ publish.workspace = true
 [features]
 default = []
 native = ["newt-sys/native"]
-metal = ["newt-sys/metal"]
-vulkan = ["newt-sys/vulkan"]
-rocm = ["newt-sys/rocm"]
-cuda = ["newt-sys/cuda"]
-dynamic-backends = ["newt-sys/dynamic-backends"]
+metal = ["native", "newt-sys/metal"]
+vulkan = ["native", "newt-sys/vulkan"]
+rocm = ["native", "newt-sys/rocm"]
+cuda = ["native", "newt-sys/cuda"]
+dynamic-backends = ["native", "newt-sys/dynamic-backends"]
 
 [dependencies]
+axum.workspace = true
+crossbeam-channel.workspace = true
+futures-core.workspace = true
 newt-sys.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true
-crossbeam-channel.workspace = true
+tokio.workspace = true
+ureq.workspace = true

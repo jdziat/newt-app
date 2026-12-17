@@ -7,9 +7,13 @@ publish.workspace = true
 
 [features]
 default = []
-native = []
+native = ["dep:bindgen", "dep:cmake"]
 metal = ["native"]
 vulkan = ["native"]
 rocm = ["native"]
 cuda = ["native"]
 dynamic-backends = ["native"]
+
+[build-dependencies]
+bindgen = { version = "0.71", optional = true }
+cmake = { version = "0.1", optional = true }
