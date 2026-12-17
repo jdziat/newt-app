@@ -20,6 +20,7 @@ jobs:
         with:
           repository: jdziat/bevy-ui
           path: bevy-ui
+          token: ${{ secrets.BEVY_UI_TOKEN || github.token }}
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt
@@ -41,6 +42,7 @@ jobs:
         with:
           repository: jdziat/bevy-ui
           path: bevy-ui
+          token: ${{ secrets.BEVY_UI_TOKEN || github.token }}
       - uses: actions/checkout@v4
         with:
           repository: jdziat/newt
