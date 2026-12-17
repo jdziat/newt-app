@@ -12,6 +12,7 @@ screen-reader = ["bevy-ui-app/screen-reader"]
 [dependencies]
 bevy.workspace = true
 bevy-ui-app = { workspace = true, default-features = false, features = ["dialogs"] }
+crossbeam-channel.workspace = true
 newt-engine.workspace = true
 serde.workspace = true
 serde_json.workspace = true

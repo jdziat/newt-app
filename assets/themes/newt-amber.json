@@ -1,0 +1,9 @@
+{
+  "format": 1,
+  "id": "newt-amber",
+  "name": "Newt Amber",
+  "extends": "dark",
+  "colors": {
+    "accent": "#f59e0b"
+  }
+}

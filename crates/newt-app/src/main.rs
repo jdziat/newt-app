@@ -1,7 +1,4 @@
-use std::sync::Arc;
-
 use bevy::prelude::*;
-use newt_engine::MockEngine;
 use newt_ui::NewtUiPlugin;
 
 fn main() {
@@ -14,7 +11,8 @@ fn main() {
         return;
     }
 
-    let engine = Arc::new(MockEngine);
+    let engine =
+        newt_engine::create_default_engine().expect("failed to initialize Newt inference engine");
 
     App::new()
         .add_plugins(DefaultPlugins.set(newt_ui::window_plugin()))

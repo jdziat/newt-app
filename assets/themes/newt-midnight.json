@@ -1,0 +1,9 @@
+{
+  "format": 1,
+  "id": "newt-midnight",
+  "name": "Newt Midnight",
+  "extends": "dark",
+  "colors": {
+    "accent": "#60a5fa"
+  }
+}

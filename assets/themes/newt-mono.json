@@ -1,0 +1,9 @@
+{
+  "format": 1,
+  "id": "newt-mono",
+  "name": "Newt Mono",
+  "extends": "dark",
+  "colors": {
+    "accent": "#d4d4d8"
+  }
+}
