@@ -1,0 +1,22 @@
+[package]
+name = "newt-app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+default = ["screen-reader"]
+native = ["newt-engine/native"]
+metal = ["newt-engine/metal"]
+vulkan = ["newt-engine/vulkan"]
+rocm = ["newt-engine/rocm"]
+cuda = ["newt-engine/cuda"]
+dynamic-backends = ["newt-engine/dynamic-backends"]
+screen-reader = ["bevy-ui-app/screen-reader", "newt-ui/screen-reader"]
+
+[dependencies]
+bevy.workspace = true
+bevy-ui-app = { workspace = true, default-features = false, features = ["dialogs"] }
+newt-engine.workspace = true
+newt-ui.workspace = true

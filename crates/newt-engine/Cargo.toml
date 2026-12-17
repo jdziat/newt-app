@@ -1,0 +1,22 @@
+[package]
+name = "newt-engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+default = []
+native = ["newt-sys/native"]
+metal = ["newt-sys/metal"]
+vulkan = ["newt-sys/vulkan"]
+rocm = ["newt-sys/rocm"]
+cuda = ["newt-sys/cuda"]
+dynamic-backends = ["newt-sys/dynamic-backends"]
+
+[dependencies]
+newt-sys.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+crossbeam-channel.workspace = true

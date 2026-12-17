@@ -1,0 +1,17 @@
+[package]
+name = "newt-ui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+default = []
+screen-reader = ["bevy-ui-app/screen-reader"]
+
+[dependencies]
+bevy.workspace = true
+bevy-ui-app = { workspace = true, default-features = false, features = ["dialogs"] }
+newt-engine.workspace = true
+serde.workspace = true
+serde_json.workspace = true

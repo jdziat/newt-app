@@ -1,0 +1,54 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/newt-sys",
+    "crates/newt-engine",
+    "crates/newt-ui",
+    "crates/newt-app",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+repository = "https://github.com/jdziat/newt-app"
+
+[workspace.dependencies]
+bevy = { version = "0.18", default-features = false, features = [
+    "std",
+    "async_executor",
+    "multi_threaded",
+    "bevy_log",
+    "bevy_asset",
+    "bevy_window",
+    "bevy_winit",
+    "bevy_render",
+    "bevy_core_pipeline",
+    "bevy_camera",
+    "bevy_color",
+    "x11",
+    "wayland",
+] }
+bevy-ui-app = { path = "../bevy-ui/crates/bevy-ui-app" }
+bevy-ui-core = { path = "../bevy-ui/crates/bevy-ui-core" }
+bevy-ui-kit = { path = "../bevy-ui/crates/bevy-ui-kit" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+crossbeam-channel = "0.5"
+tokio = { version = "1", features = ["rt-multi-thread", "net", "sync", "time", "macros"] }
+axum = "0.8"
+tracing = "0.1"
+
+newt-sys = { path = "crates/newt-sys" }
+newt-engine = { path = "crates/newt-engine" }
+newt-ui = { path = "crates/newt-ui" }
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "symbols"

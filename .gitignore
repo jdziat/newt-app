@@ -1,0 +1,8 @@
+/target
+/dist
+/build
+/.scratch
+**/*.rs.bk
+*.DS_Store
+*.log
+*.png

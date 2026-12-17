@@ -1,0 +1,15 @@
+[package]
+name = "newt-sys"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+default = []
+native = []
+metal = ["native"]
+vulkan = ["native"]
+rocm = ["native"]
+cuda = ["native"]
+dynamic-backends = ["native"]
