@@ -71,10 +71,16 @@ mod native_build {
                 newt_src.display()
             )
         });
+        // Strip Windows `\\?\` verbatim prefix from `fs::canonicalize`, which breaks CMake/Ninja paths.
+        let newt_src_raw = newt_src.to_string_lossy();
+        let newt_src_clean = newt_src_raw
+            .strip_prefix(r"\\?\")
+            .unwrap_or(&newt_src_raw)
+            .replace('\\', "/");
 
         let mut cfg = cmake::Config::new(manifest_dir.join("csrc"));
         cfg.profile("Release");
-        cfg.define("NEWT_SRC_DIR", &newt_src);
+        cfg.define("NEWT_SRC_DIR", &newt_src_clean);
         if env::var("NEWT_PORTABLE").is_ok_and(|v| v == "1") {
             cfg.define("GGML_NATIVE", "OFF");
         }

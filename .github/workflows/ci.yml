@@ -97,5 +97,7 @@ jobs:
           LIBCLANG_PATH: C:\Program Files\LLVM\bin
         run: |
           cargo test -p newt-engine --features native -- --nocapture
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           cargo build -p newt-app --features native
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           ./scripts/smoke/windows.ps1
